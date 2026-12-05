@@ -10,7 +10,7 @@ public class StaiNex
     {
         try (Connection connection = Database.open_connection())
         {
-            // load route from DB by ID 
+            // load route from DB by ID
             return RouteRepository.find_route(connection, route_id);
         }
     }
@@ -20,8 +20,8 @@ public class StaiNex
         // validate launch arguments
         if (args.length < 1 || args.length > 4 || args[0].isBlank() || (args.length >= 3 && !args[2].equals("1") && !args[2].equals("2")) || (args.length == 4 && args[3].isBlank()))
         {
-            System.out.println("Usage: java -cp 'target/classes:target/dependency/*' StaiNex <route_id> [target_stop_id] [notify_before_stops: 1 or 2] [start_stop_id]");
-            return;
+            System.err.println("Usage: java -cp 'target/classes:target/dependency/*' StaiNex <route_id> [target_stop_id] [notify_before_stops: 1 or 2] [start_stop_id]");
+            System.exit(1);
         }
 
         Optional<Route> loaded_route;
@@ -33,18 +33,20 @@ public class StaiNex
         catch (SQLException exception)
         {
             System.err.println("Failed to load route. SQLSTATE: " + exception.getSQLState());
+            System.exit(1);
             return;
         }
         catch (IllegalStateException exception)
         {
             System.err.println(exception.getMessage());
+            System.exit(1);
             return;
         }
 
         if (loaded_route.isEmpty())
         {
-            System.out.println("Route not found in DB: " + args[0]);
-            return;
+            System.err.println("Route not found in DB: " + args[0]);
+            System.exit(1);
         }
 
         // use loaded route
@@ -67,8 +69,8 @@ public class StaiNex
         // if route doesnt have target stop
         if (target_position.isEmpty())
         {
-            System.out.println("Target stop not found in the route: " + target_stop_id);
-            return;
+            System.err.println("Target stop not found in the route: " + target_stop_id);
+            System.exit(1);
         }
 
         // get index of target stop
@@ -91,8 +93,8 @@ public class StaiNex
 
             if (start_position.isEmpty())
             {
-                System.out.println("Starting stop not found in the route: " + args[3]);
-                return;
+                System.err.println("Starting stop not found in the route: " + args[3]);
+                System.exit(1);
             }
 
             // if argument is in the route get its index
@@ -102,8 +104,8 @@ public class StaiNex
         // dont allow destination behind starting stop
         if (start_index > target_index)
         {
-            System.out.println("Target stop is behind the starting stop.");
-            return;
+            System.err.println("Target stop is behind the starting stop.");
+            System.exit(1);
         }
 
         // simulate moving from the selected starting stop to the destination
