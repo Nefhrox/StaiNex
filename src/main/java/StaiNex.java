@@ -1,6 +1,7 @@
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -43,9 +44,30 @@ public class StaiNex
             return;
         }
 
+        // if route wasnt found show available routes
         if (loaded_route.isEmpty())
         {
             System.err.println("Route not found in DB: " + args[0]);
+
+            // open new connection to read all routes
+            try (Connection connection = Database.open_connection())
+            {
+                // get route IDs and names from DB
+                Map<String, String> routes = RouteRepository.find_route_names(connection);
+
+                // show every saved route
+                for (Map.Entry<String, String> route_entry : routes.entrySet())
+                {
+                    System.err.println("Available route: " + route_entry.getKey() + " (" + route_entry.getValue() + ")");
+                }
+            }
+            // if we cant read routes print sql error
+            catch (SQLException exception)
+            {
+                System.err.println("Failed to list routes. SQLSTATE: " + exception.getSQLState());
+            }
+
+            // exit with error code
             System.exit(1);
         }
 

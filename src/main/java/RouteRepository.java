@@ -3,7 +3,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class RouteRepository
@@ -115,7 +117,7 @@ public class RouteRepository
             // save all changes
             connection.commit();
         }
-        
+
         // erase all changes if something went wrong
         catch (SQLException | RuntimeException exception)
         {
@@ -217,5 +219,35 @@ public class RouteRepository
         }
 
         return stops;
+    }
+
+    // read all route IDs and names ordered by id
+    public static Map<String, String> find_route_names(Connection connection) throws SQLException
+    {
+        // map for route IDs and names that program gets from DB
+        Map<String, String> routes = new LinkedHashMap<>();
+
+        // SQL query for all routes ordered by id
+        String sql = "SELECT id, name FROM routes ORDER BY id";
+
+        // prepare the query using the existing connection
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            try (ResultSet result_set = statement.executeQuery())
+            {
+                // read id and name from each row
+                while (result_set.next())
+                {
+                    // store route id and name in map
+                    routes.put(
+                        result_set.getString("id"),
+                        result_set.getString("name")
+                    );
+                }
+            }
+        }
+
+        // return found routes
+        return routes;
     }
 }
