@@ -1,0 +1,6 @@
+stop_id,stop_name,stop_lat,stop_lon
+stop-1,station,47.0240,28.8300
+stop-2,square,47.0245,28.8310
+stop-3,center,47.0250,28.8320
+stop-4,park,47.0255,28.8330
+stop-5,university,47.0260,28.8340

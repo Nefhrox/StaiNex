@@ -9,18 +9,24 @@ public class RouteNamesCheck
     public static void main(String[] args)
     {
         // test data
-        Stop dummy_stop = new Stop("names-check-stop", "Names check stop");
+        Stop shared_stop = new Stop("names-check-stop", "Names check stop");
 
         Route later_route = new Route(
             "names-check-z",
             "Names check Z route",
-            List.of(dummy_stop)
+            List.of(shared_stop)
         );
 
         Route earlier_route = new Route(
             "names-check-a",
             "Names check A route",
-            List.of(dummy_stop)
+            List.of(shared_stop)
+        );
+
+        Route empty_route = new Route(
+            "names-check-empty",
+            "Names check empty route",
+            List.of(shared_stop)
         );
 
         try (Connection connection = Database.open_connection())
@@ -30,9 +36,13 @@ public class RouteNamesCheck
 
             try
             {
-                // insert routes in reverse order to check id sorting
+                // insert routes in reverse order and link stops
+                StopRepository.add_stop(connection, shared_stop);
                 RouteRepository.add_route_info(connection, later_route);
                 RouteRepository.add_route_info(connection, earlier_route);
+                RouteRepository.add_route_info(connection, empty_route);
+                RouteRepository.add_route_stop(connection, later_route.id(), 0, shared_stop.id());
+                RouteRepository.add_route_stop(connection, earlier_route.id(), 0, shared_stop.id());
 
                 // load route ids and names from DB
                 Map<String, String> routes = RouteRepository.find_route_names(connection);
@@ -42,6 +52,12 @@ public class RouteNamesCheck
                     || !"Names check Z route".equals(routes.get("names-check-z")))
                 {
                     throw new IllegalStateException("Route names were not loaded correctly");
+                }
+
+                // check if route without stops is skipped
+                if (routes.containsKey("names-check-empty"))
+                {
+                    throw new IllegalStateException("Route without stops must not be listed");
                 }
 
                 // copy route ids to list to use indexOf
@@ -72,6 +88,6 @@ public class RouteNamesCheck
         }
 
         // no errors means check passed
-        System.out.println("Route names check passed: routes are loaded with names in id order.");
+        System.out.println("Route names check passed: routes with stops are loaded in id order.");
     }
 }

@@ -221,14 +221,16 @@ public class RouteRepository
         return stops;
     }
 
-    // read all route IDs and names ordered by id
+    // read route IDs and names with at least one stop ordered by id
     public static Map<String, String> find_route_names(Connection connection) throws SQLException
     {
         // map for route IDs and names that program gets from DB
         Map<String, String> routes = new LinkedHashMap<>();
 
-        // SQL query for all routes ordered by id
-        String sql = "SELECT id, name FROM routes ORDER BY id";
+        // SQL query for routes that have at least one stop
+        String sql = "SELECT id, name FROM routes "
+            + "WHERE EXISTS (SELECT 1 FROM route_stops WHERE route_stops.route_id = routes.id) "
+            + "ORDER BY id";
 
         // prepare the query using the existing connection
         try (PreparedStatement statement = connection.prepareStatement(sql))
