@@ -16,12 +16,48 @@ public class StaiNex
         }
     }
 
+    public static void list_routes()
+    {
+        try (Connection connection = Database.open_connection())
+        {
+            // get route IDs and names from DB
+            Map<String, String> routes = RouteRepository.find_route_names(connection);
+
+            // print every found route as: id (name)
+            for (Map.Entry<String, String> route_entry : routes.entrySet())
+            {
+                System.out.println(route_entry.getKey() + " (" + route_entry.getValue() + ")");
+            }
+        }
+        // if we cant read routes print sql error
+        catch (SQLException exception)
+        {
+            System.err.println("Failed to list routes. SQLSTATE: " + exception.getSQLState());
+            System.exit(1);
+        }
+        // if DB settings are missing print the reason
+        catch (IllegalStateException exception)
+        {
+            System.err.println(exception.getMessage());
+            System.exit(1);
+        }
+    }
+
     public static void main(String[] args)
     {
-        // validate launch arguments
-        if (args.length < 1 || args.length > 4 || args[0].isBlank() || (args.length >= 3 && !args[2].equals("1") && !args[2].equals("2")) || (args.length == 4 && args[3].isBlank()))
+        // list mode: print available routes and exit without simulating a trip
+        if (args.length == 1 && args[0].equals("--list"))
         {
-            System.err.println("Usage: java -cp 'target/classes:target/dependency/*' StaiNex <route_id> [target_stop_id] [notify_before_stops: 1 or 2] [start_stop_id]");
+            list_routes();
+            return;
+        }
+
+        // validate launch arguments
+        if (args.length < 1 || args.length > 4 || args[0].isBlank() || args[0].equals("--list") || (args.length >= 3 && !args[2].equals("1") && !args[2].equals("2")) || (args.length == 4 && args[3].isBlank()))
+        {
+            System.err.println("Usage:");
+            System.err.println("  java -cp 'target/classes:target/dependency/*' StaiNex --list");
+            System.err.println("  java -cp 'target/classes:target/dependency/*' StaiNex <route_id> [target_stop_id] [notify_before_stops: 1 or 2] [start_stop_id]");
             System.exit(1);
         }
 

@@ -23,6 +23,7 @@ The current prototype simulates a journey in the console. Later versions will us
 - Simulate a journey in the console with a configurable destination, notification distance, and starting stop.
 - Report simulation errors on stderr and exit with code 1.
 - Show available routes when the requested route ID is not found.
+- List available routes with `--list`.
 - Load repeatable demo data from `sql/seed-demo.sql`.
 - Manage dependencies and compile the project with Maven.
 
