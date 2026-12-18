@@ -1,2 +1,2 @@
 route_id,service_id,trip_id
-demo-outbound,daily,trip-1
+gtfs-demo,daily,trip-1

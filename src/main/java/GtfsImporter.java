@@ -1,5 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -154,5 +156,22 @@ public class GtfsImporter
         }
 
         return new Route(route_id, route_name, stops);
+    }
+
+    // load route from GTFS feed and save it to DB
+    public static Route import_route(Path feed_dir, String route_id) throws IOException, SQLException
+    {
+        // build full route from feed files before touching the DB
+        Route route = load_route(feed_dir, route_id);
+
+        // connection is opened only when there is something to save
+        try (Connection connection = Database.open_connection())
+        {
+            // save_route keeps transaction, commit and rollback inside
+            RouteRepository.save_route(connection, route);
+        }
+
+        // return saved route to the caller
+        return route;
     }
 }

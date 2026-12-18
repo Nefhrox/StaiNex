@@ -10,7 +10,7 @@ public class GtfsImporterCheck
 
         // expected route built by hand from the minimal feed files
         Route expected_route = new Route(
-            "demo-outbound",
+            "gtfs-demo",
             "Demo outbound route",
             List.of(
                 new Stop("stop-1", "station"),
@@ -23,7 +23,7 @@ public class GtfsImporterCheck
 
         try
         {
-            Route loaded_route = GtfsImporter.load_route(feed_dir, "demo-outbound");
+            Route loaded_route = GtfsImporter.load_route(feed_dir, "gtfs-demo");
 
             // loaded route must equal the expected one
             if (!loaded_route.equals(expected_route))

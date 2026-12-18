@@ -1,7 +1,9 @@
 # Minimal GTFS feed
 
-This is a hand-written GTFS Schedule feed for the existing `demo-outbound`
-route. It is not official transport data and must not be used as a source of
+This is a hand-written GTFS Schedule feed for the `gtfs-demo` route used by
+the import checks. The demo seed in `sql/seed-demo.sql` keeps its own
+`demo-outbound` route, so importing the feed never overwrites seeded data.
+It is not official transport data and must not be used as a source of
 real schedules.
 
 The feed exists to check the data model and the import path before connecting
@@ -41,8 +43,8 @@ trip-1,08:04:00,08:04:00,stop-3,3
 
 becomes
 route_stops
-demo-outbound,0,stop-1
-demo-outbound,2,stop-3
+gtfs-demo,0,stop-1
+gtfs-demo,2,stop-3
 ```
 
 `agency.txt` and `calendar.txt` are read and validated but not stored yet.
