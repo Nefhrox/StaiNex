@@ -169,4 +169,67 @@ public class TranzyClient
 
         return route_names;
     }
+
+    // load stops with coordinates for one agency from Tranzy API
+    public static Map<Integer, TranzyStop> load_stops(int agency_id) throws IOException, InterruptedException
+    {
+        // read API key from environment never from source code
+        String api_key = System.getenv("TRANZY_API_KEY");
+
+        // reject missing key before sending request
+        if (api_key == null || api_key.isBlank())
+        {
+            throw new IllegalStateException("TRANZY_API_KEY environment variable is not set");
+        }
+
+        // create HTTP client for one GET request
+        HttpClient client = HttpClient.newHttpClient();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(API_BASE + "/stops"))
+            .header("X-API-KEY", api_key)
+            .header("X-Agency-Id", Integer.toString(agency_id))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+
+        // respect API limits before sending the request
+        wait_for_request_slot();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        // any non 200 answer means request failed
+        if (response.statusCode() != 200)
+        {
+            throw new IllegalStateException("Tranzy API request failed with HTTP status " + response.statusCode());
+        }
+
+        // parse JSON array returned by the API
+        JsonArray stops = JsonParser.parseString(response.body()).getAsJsonArray();
+
+        // keep stop order from the API response
+        Map<Integer, TranzyStop> stop_map = new LinkedHashMap<>();
+
+        for (JsonElement element : stops)
+        {
+            JsonObject stop = element.getAsJsonObject();
+
+            int stop_id = stop.get("stop_id").getAsInt();
+
+            TranzyStop tranzy_stop = new TranzyStop(
+                stop_id,
+                stop.get("stop_name").getAsString(),
+                stop.get("stop_lat").getAsDouble(),
+                stop.get("stop_lon").getAsDouble()
+            );
+
+            // duplicate stop ID means broken response
+            if (stop_map.put(stop_id, tranzy_stop) != null)
+            {
+                throw new IllegalStateException("Duplicate stop_id in Tranzy API response: " + stop_id);
+            }
+        }
+
+        return stop_map;
+    }
 }
